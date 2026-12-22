@@ -1,0 +1,124 @@
+{
+  "pluginId": "requeststatus.generic",
+  "version": "0.1.0",
+  "checksum": "",
+  "siloApiVersion": "v1",
+  "supportedPlatforms": [
+    {
+      "os": "linux",
+      "arch": "amd64"
+    },
+    {
+      "os": "linux",
+      "arch": "arm64"
+    },
+    {
+      "os": "darwin",
+      "arch": "arm64"
+    }
+  ],
+  "capabilities": [
+    {
+      "type": "request_router.v1",
+      "id": "generic",
+      "displayName": "Request Status (Generic)",
+      "description": "Fulfill Silo requests through Sonarr, Radarr, or Seerr, with plain-language request status.",
+      "configSchema": [
+        {
+          "key": "connection",
+          "title": "Connection",
+          "jsonSchema": "{\"type\": \"object\", \"properties\": {\"service_kind\": {\"type\": \"string\", \"enum\": [\"radarr\", \"sonarr\", \"seerr\"]}, \"supports_4k\": {\"type\": \"boolean\"}, \"search_on_add\": {\"type\": \"boolean\"}, \"root_folder\": {\"type\": \"string\"}, \"quality_profile_id\": {\"type\": \"string\"}}}",
+          "adminForm": {
+            "fields": [
+              {
+                "key": "service_kind",
+                "label": "Service",
+                "description": "Which service this connection talks to. Add one connection per service (e.g. one Radarr for movies, one Sonarr for series, or one Seerr for both).",
+                "control": "ADMIN_FORM_CONTROL_SELECT",
+                "defaultValue": "radarr",
+                "options": [
+                  {
+                    "value": "radarr",
+                    "label": "Radarr (movies)"
+                  },
+                  {
+                    "value": "sonarr",
+                    "label": "Sonarr (series)"
+                  },
+                  {
+                    "value": "seerr",
+                    "label": "Seerr / Overseerr (movies + series)"
+                  }
+                ]
+              },
+              {
+                "key": "supports_4k",
+                "label": "This connection handles 4K requests",
+                "description": "Enable only if this instance is your 4K instance / profile. When off, 2160p requests are skipped by this connection.",
+                "control": "ADMIN_FORM_CONTROL_SWITCH",
+                "defaultValue": false
+              },
+              {
+                "key": "search_on_add",
+                "label": "Search immediately when adding",
+                "description": "Radarr/Sonarr: start a search as soon as the title is added. Seerr manages its own searching.",
+                "control": "ADMIN_FORM_CONTROL_SWITCH",
+                "defaultValue": true
+              },
+              {
+                "key": "root_folder",
+                "label": "Root folder (Radarr/Sonarr)",
+                "description": "Optional. Leave blank to use the first root folder configured in Radarr/Sonarr.",
+                "control": "ADMIN_FORM_CONTROL_SELECT",
+                "dynamic_options": true
+              },
+              {
+                "key": "quality_profile_id",
+                "label": "Quality profile (Radarr/Sonarr)",
+                "description": "Optional. Leave blank to use the first quality profile configured in Radarr/Sonarr.",
+                "control": "ADMIN_FORM_CONTROL_SELECT",
+                "dynamic_options": true
+              }
+            ],
+            "submitLabel": "Save connection",
+            "sections": [
+              {
+                "key": "connection",
+                "title": "Connection",
+                "fieldKeys": [
+                  "service_kind",
+                  "supports_4k",
+                  "search_on_add",
+                  "root_folder",
+                  "quality_profile_id"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "requestRouter": {
+        "reportsDownloadProgress": true,
+        "wording": {
+          "step": "Getting your title",
+          "queued": {
+            "label": "Waiting in line",
+            "detail": "You're in the queue. We'll start searching soon \u2014 nothing for you to do."
+          },
+          "downloading": {
+            "label": "Downloading",
+            "detail": "Actually downloading now. We'll let you know when it's ready."
+          }
+        }
+      }
+    }
+  ],
+  "presentation": {
+    "displayName": "Request Status (Generic)",
+    "summary": "Sonarr, Radarr, and Seerr requests with honest, plain-language status.",
+    "descriptionMarkdown": "Routes Silo movie and TV requests to your existing Sonarr, Radarr, or Seerr/Overseerr server and shows requesters exactly where their request stands, in plain language: Waiting in line, Searching, Downloading, Getting it ready, Ready to watch, Still looking, or Needs attention. \"Downloading\" is only shown when something is actually downloading \u2014 never for a title that is merely monitored or queued.\n\nWhat do these mean? Waiting in line \u2192 Searching \u2192 Downloading \u2192 Getting it ready \u2192 Ready to watch. Still looking means no good copy has been found yet and searching continues automatically. Needs attention means the server owner should take a look.",
+    "setupMarkdown": "1. In Silo Admin -> Requests -> Integrations, add a Request Status (Generic) connection for each service you use.\n2. Set the service type (Radarr for movies, Sonarr for series, or Seerr/Overseerr for both), enter that service's base URL (for example http://192.168.1.10:7878 for Radarr, :8989 for Sonarr, :5055 for Seerr) and its API key (Radarr/Sonarr: Settings -> General -> API Key; Seerr: Settings -> General -> API Key).\n3. Optionally pick a root folder and quality profile (Radarr/Sonarr); blank means the first one configured there.\n4. Point your Silo request routes to these connections: movies to Radarr or Seerr, series to Sonarr or Seerr.",
+    "publisherName": "Request Status",
+    "licenseSpdx": "MIT"
+  }
+}
